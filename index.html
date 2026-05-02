@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Facebook Live Stream</title>
+  <style>
+    body { font-family: Arial; text-align: center; padding-top: 100px; background: #f5f5f5; }
+    input { width: 320px; padding: 8px; border-radius: 5px; border: 1px solid #ccc; }
+    button { padding: 10px 20px; margin: 5px; border: none; border-radius: 6px; cursor: pointer; }
+    #goLiveBtn { background-color: #e53935; color: white; }
+    #stopBtn { background-color: #757575; color: white; }
+    #status { margin-top: 20px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>Facebook Live Stream</h2>
+  <input id="streamKey" type="text" placeholder="Enter Your Stream Key">
+  <br><br>
+  <button id="goLiveBtn">Go Live</button>
+  <button id="stopBtn">Stop Live</button>
+  <p id="status"></p>
+
+  <script>
+    const statusText = document.getElementById("status");
+
+    document.getElementById("goLiveBtn").onclick = async () => {
+      const streamKey = document.getElementById("streamKey").value.trim();
+      if (!streamKey) return alert("Enter your Facebook Stream Key!");
+
+      statusText.textContent = "Starting live...";
+      const res = await fetch("http://localhost:5000/api/go-live", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ streamKey }),
+      });
+      const data = await res.json();
+      statusText.textContent = data.message || data.error;
+    };
+
+    document.getElementById("stopBtn").onclick = async () => {
+      statusText.textContent = "Stopping live...";
+      const res = await fetch("http://localhost:5000/api/stop-live", { method: "POST" });
+      const data = await res.json();
+      statusText.textContent = data.message || data.error;
+    };
+  </script>
+</body>
+</html>
